@@ -102,15 +102,17 @@ def render_ltv_chart(ltv_data: pd.DataFrame, filter_state: Dict[str, Any]) -> No
     # LTV Model Details
     with st.expander("🔬 Model Details"):
         st.markdown("""
-        **Model:** BG/NBD (Buy 'Til You Die) + Gamma-Gamma
+        **Model:** Simple Probabilistic LTV
 
-        - **BG/NBD** models transaction frequency and recency to predict future transactions
-        - **Gamma-Gamma** models monetary value per transaction
-        - **LTV = Expected Transactions × Expected Average Order Value × Gross Margin**
+        - **Formula:** LTV = (Avg Monthly Revenue × Gross Margin) / Monthly Churn Rate
+        - **Churn Rate:** Estimated from user lifespan (1 / lifespan_months)
+        - **Prediction Horizon:** 12 months
+        - **Gross Margin:** 70%
 
-        *Assumptions:* 12-month prediction horizon, 10% annual discount rate, 70% gross margin.
+        This model uses observed transaction patterns to estimate customer lifetime value
+        without requiring complex Bayesian models. Suitable for early-stage products with
+        limited historical data.
         """)
 
-        # Show model parameters if available
-        if 'bg_nbd_params' in ltv_data.columns:
-            st.json(ltv_data['bg_nbd_params'].iloc[0])
+        # Show sample of underlying data
+        st.dataframe(ltv_data[['user_id', 'avg_monthly_revenue', 'monthly_churn', 'predicted_ltv']].head(10))
